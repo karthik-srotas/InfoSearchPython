@@ -1,0 +1,107 @@
+[
+    {
+        "collectionName": "patient-snapshots",
+        "description": "Stores patient snapshot details including enrollment status, journey, and questionnaire stats.",
+        "sampleDocument": {
+            "id": "cbd953ad-c9b5-4358-83d4-7023863c10ed",
+            "tenantId": "elpida-trials",
+            "siteId": "edgwarecommunityhospitalha89ba",
+            "patientId": "07976502117_Tito32@gmail.com",
+            "trialId": "mash",
+            "enrollmentStatus": "telescreened",
+            "snapshot": {
+                "outreachAISummary": "Patient under 18 with fatty liver disease...",
+                "questionnaireStats": {
+                    "outreach": {
+                        "totalQuestions": 8,
+                        "answeredCount": 8
+                    },
+                    "telescreening": {
+                        "totalQuestions": 8,
+                        "answeredCount": 8
+                    }
+                },
+                "journey": {
+                    "transitions": {
+                        "not_started": "2025-09-28T02:23:00.050Z",
+                        "contacted": "2025-10-01T09:43:51.797Z",
+                        "telescreened": "2025-11-20T10:22:28.483Z"
+                    }
+                },
+                "riskIndicators": {
+                    "outreach": [
+                        "Patient under 18",
+                        "Fatty liver disease"
+                    ]
+                },
+                "activities": {
+                    "call": {
+                        "totalAttempted": 3,
+                        "completed": 0,
+                        "failed": 1
+                    },
+                    "sms": {
+                        "sent": 6,
+                        "responded": 3
+                    },
+                    "email": {
+                        "sent": 13,
+                        "responded": 1
+                    }
+                },
+                "aiSummary": {
+                    "latestUpdate": "Email sent on 07 Oct 2025..."
+                }
+            },
+            "outreachScore": 0,
+            "recentStageScore": 76.33,
+            "scores": {
+                "outreach": 0,
+                "recentStage": 76.33,
+                "telescreeningScore": 76.33
+            },
+            "createdAt": "2025-09-28T02:22:59.930Z",
+            "updatedAt": "2025-11-20T10:22:28.648Z"
+        }
+    },
+    {
+        "collectionName": "patient-details",
+        "description": "Stores personal patient information like name, email, phone, and consent status.",
+        "sampleDocument": {
+            "id": "07063486716_Emely_Dibbert40@hotmail.com",
+            "patientId": "07063486716_Emely_Dibbert40@hotmail.com",
+            "name": "Emmett Hills",
+            "email": "Emely_Dibbert40@hotmail.com",
+            "phone": "7063486716",
+            "countryCode": "+44",
+            "consent": true,
+            "currentStatus": "completed",
+            "status": "deleted",
+            "source": "outreach_form",
+            "createdAt": "2025-09-27T23:30:38.752Z",
+            "updatedAt": "2025-11-05T08:38:37.641Z"
+        }
+    },
+    {
+        "collectionName": "outreach-data",
+        "description": "Stores outreach information and ranked patient lists.",
+        "sampleDocument": {
+            "id": "string",
+            "patientId": "string",
+            "matchScore": 0.95,
+            "rankOrder": "string",
+            "startDate": "2023-01-01",
+            "endDate": "2023-12-31"
+        }
+    },
+    {
+        "collectionName": "site-details",
+        "description": "Stores tenant and site information.",
+        "sampleDocument": {
+            "id": "string",
+            "name": "Site Name",
+            "status": "active",
+            "address": "123 Main St"
+        }
+    }
+]

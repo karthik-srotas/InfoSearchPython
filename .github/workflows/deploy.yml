@@ -1,0 +1,41 @@
+name: CI/CD - Build and Deploy
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Build backend image
+        run: |
+          IMAGE=${{ secrets.ACR_NAME }}.azurecr.io/infosrch-api:${{ github.sha }}
+          docker build -f backend.Dockerfile -t $IMAGE .
+
+      - name: Login to ACR
+        uses: azure/docker-login@v1
+        with:
+          login-server: ${{ secrets.ACR_NAME }}.azurecr.io
+          username: ${{ secrets.ACR_USER }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: Push image
+        run: |
+          IMAGE=${{ secrets.ACR_NAME }}.azurecr.io/infosrch-api:${{ github.sha }}
+          docker push $IMAGE
+
+      - name: Deploy to Web App (container)
+        uses: azure/cli@v1
+        with:
+          azcliversion: 'latest'
+          inlineScript: |
+            az webapp config container set --name ${{ secrets.AZURE_WEBAPP_NAME }} --resource-group ${{ secrets.AZURE_RG }} --docker-custom-image-name ${{ secrets.ACR_NAME }}.azurecr.io/infosrch-api:${{ github.sha }}
+            az webapp restart --name ${{ secrets.AZURE_WEBAPP_NAME }} --resource-group ${{ secrets.AZURE_RG }}

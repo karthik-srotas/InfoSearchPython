@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Smart Patient Search</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .result-card {
+            transition: all 0.2s ease;
+        }
+        
+        .result-card:hover {
+            transform: translateX(4px);
+        }
+        
+        .status-dot {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-white to-purple-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <!-- Header -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-6 fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                        <i class="fas fa-search-plus text-indigo-600 mr-3"></i><span id="searchTitle">Smart Patient Search</span>
+                    </h1>
+                    <p id="searchSubtitle" class="text-gray-600 text-lg">Context-aware semantic search with intelligent negation handling</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div id="healthStatus" class="flex items-center gap-2 px-4 py-2 bg-gray-50 rounded-lg">
+                        <span class="status-dot w-2.5 h-2.5 rounded-full bg-yellow-500"></span>
+                        <span class="text-sm font-medium text-gray-700">Checking...</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                <div class="flex items-start gap-3 p-4 bg-indigo-50 rounded-lg">
+                    <i class="fas fa-brain text-indigo-600 text-xl mt-1"></i>
+                    <div>
+                        <h3 class="font-semibold text-gray-800 mb-1">Semantic Search</h3>
+                        <p class="text-sm text-gray-600">AI-powered understanding of medical queries</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-3 p-4 bg-purple-50 rounded-lg">
+                    <i class="fas fa-ban text-purple-600 text-xl mt-1"></i>
+                    <div>
+                        <h3 class="font-semibold text-gray-800 mb-1">Smart Negation</h3>
+                        <p class="text-sm text-gray-600">Accurately handles "no", "without", "but not"</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-3 p-4 bg-green-50 rounded-lg">
+                    <i class="fas fa-comments text-green-600 text-xl mt-1"></i>
+                    <div>
+                        <h3 class="font-semibold text-gray-800 mb-1">Context Aware</h3>
+                        <p class="text-sm text-gray-600">Maintains conversation history for better results</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Box -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-6 fade-in">
+            <div class="flex gap-4 mb-6">
+                <div class="flex-1 relative">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="e.g., 'patients with diabetes but no obesity' or 'fatty liver disease and high cholesterol'"
+                        class="w-full px-6 py-4 pr-12 text-lg border-2 border-gray-200 rounded-xl focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all"
+                        placeholder="e.g., 'patients with diabetes but no obesity' or 'fatty liver disease and high cholesterol'"
+                    >
+                    <i class="fas fa-search absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                </div>
+                <button 
+                    id="searchButton" 
+                    class="px-8 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold rounded-xl transition-all hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                    <i class="fas fa-search mr-2"></i>Search
+                </button>
+            </div>
+
+            <div class="flex items-center gap-6 text-sm">
+                <label class="flex items-center gap-2 cursor-pointer group">
+                    <input 
+                        type="checkbox" 
+                        id="contextToggle" 
+                        class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+                    >
+                    <span class="text-gray-700 group-hover:text-indigo-600 transition-colors">
+                        <i class="fas fa-history mr-1"></i>Use conversation context
+                    </span>
+                </label>
+                
+                <label class="flex items-center gap-2">
+                    <span class="text-gray-600">Max results:</span>
+                    <select 
+                        id="maxResults" 
+                        class="px-3 py-1 border border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                    >
+                        <option value="5">5</option>
+                        <option value="10" selected>10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                    </select>
+                </label>
+
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input 
+                        type="checkbox" 
+                        id="rerankToggle" 
+                        class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+                    >
+                    <span class="text-gray-600 flex items-center gap-1">
+                        <i class="fas fa-layer-group text-indigo-500"></i>
+                        Use Reranking
+                    </span>
+                </label>
+
+                <button 
+                    id="clearSessionButton" 
+                    class="ml-auto px-4 py-2 text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all"
+                >
+                    <i class="fas fa-trash-alt mr-2"></i>Clear Session
+                </button>
+            </div>
+
+            <!-- Search Examples -->
+            <div class="mt-6 pt-6 border-t border-gray-200">
+                <p class="text-sm text-gray-600 mb-3">
+                    <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>Try these examples:
+                </p>
+                <div id="patientExamples" class="flex flex-wrap gap-2">
+                    <button class="example-query px-4 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 text-indigo-700 rounded-lg text-sm transition-all hover:shadow-md border border-indigo-100" data-query="patients with diabetes but no obesity">
+                        <i class="fas fa-syringe mr-1"></i>diabetes but no obesity
+                    </button>
+                    <button class="example-query px-4 py-2 bg-gradient-to-r from-purple-50 to-pink-50 hover:from-purple-100 hover:to-pink-100 text-purple-700 rounded-lg text-sm transition-all hover:shadow-md border border-purple-100" data-query="patients with fatty liver disease and high cholesterol">
+                        <i class="fas fa-heart mr-1"></i>fatty liver & high cholesterol
+                    </button>
+                    <button class="example-query px-4 py-2 bg-gradient-to-r from-green-50 to-emerald-50 hover:from-green-100 hover:to-emerald-100 text-green-700 rounded-lg text-sm transition-all hover:shadow-md border border-green-100" data-query="high blood pressure without diabetes">
+                        <i class="fas fa-heartbeat mr-1"></i>high BP without diabetes
+                    </button>
+                    <button class="example-query px-4 py-2 bg-gradient-to-r from-orange-50 to-red-50 hover:from-orange-100 hover:to-red-100 text-orange-700 rounded-lg text-sm transition-all hover:shadow-md border border-orange-100" data-query="patients with Type 2 diabetes and central obesity">
+                        <i class="fas fa-user-md mr-1"></i>Type 2 diabetes & obesity
+                    </button>
+                    <button class="example-query px-4 py-2 bg-gradient-to-r from-cyan-50 to-blue-50 hover:from-cyan-100 hover:to-blue-100 text-cyan-700 rounded-lg text-sm transition-all hover:shadow-md border border-cyan-100" data-query="randomized patients">
+                        <i class="fas fa-random mr-1"></i>randomized patients
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden bg-white rounded-2xl shadow-xl p-12 text-center fade-in">
+            <div class="inline-block">
+                <div class="w-16 h-16 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-4"></div>
+                <p class="text-gray-600 text-lg font-medium">Searching patients...</p>
+                <p class="text-gray-400 text-sm mt-2">Processing your query with AI</p>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorMessage" class="hidden bg-white rounded-2xl shadow-xl overflow-hidden mb-6 fade-in">
+            <div class="bg-red-50 border-l-4 border-red-500 p-6">
+                <div class="flex items-start gap-4">
+                    <i class="fas fa-exclamation-circle text-red-500 text-2xl mt-1"></i>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-red-800 mb-2">Search Error</h3>
+                        <p id="errorText" class="text-red-700 mb-3"></p>
+                        <div id="errorSuggestions" class="text-sm text-red-600"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Query Breakdown -->
+        <div id="queryBreakdown" class="hidden bg-white rounded-2xl shadow-xl p-6 mb-6 fade-in">
+            <div class="flex items-center justify-between mb-4 cursor-pointer" onclick="toggleBreakdown()">
+                <h3 class="text-lg font-semibold text-gray-800">
+                    <i class="fas fa-sitemap text-indigo-600 mr-2"></i>Query Decomposition
+                </h3>
+                <i id="breakdownIcon" class="fas fa-chevron-down text-gray-400"></i>
+            </div>
+            <div id="breakdownContent" class="space-y-3">
+                <div id="filtersBreakdown" class="hidden">
+                    <div class="flex items-start gap-3 p-3 bg-purple-50 border border-purple-100 rounded-lg">
+                        <i class="fas fa-filter text-purple-600 mt-1"></i>
+                        <div class="flex-1">
+                            <span class="font-semibold text-purple-900 text-sm">Filters (Hard Constraints)</span>
+                            <p id="filtersList" class="text-purple-700 text-sm mt-1"></p>
+                        </div>
+                    </div>
+                </div>
+                <div id="conditionsBreakdown" class="hidden">
+                    <div class="flex items-start gap-3 p-3 bg-blue-50 border border-blue-100 rounded-lg">
+                        <i class="fas fa-stethoscope text-blue-600 mt-1"></i>
+                        <div class="flex-1">
+                            <span class="font-semibold text-blue-900 text-sm">Medical Conditions</span>
+                            <p id="conditionsList" class="text-blue-700 text-sm mt-1"></p>
+                        </div>
+                    </div>
+                </div>
+                <div id="negationsBreakdown" class="hidden">
+                    <div class="flex items-start gap-3 p-3 bg-red-50 border border-red-100 rounded-lg">
+                        <i class="fas fa-ban text-red-600 mt-1"></i>
+                        <div class="flex-1">
+                            <span class="font-semibold text-red-900 text-sm">Exclusions (Must Not Have)</span>
+                            <p id="negationsListBreakdown" class="text-red-700 text-sm mt-1"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div id="resultsContainer" class="hidden bg-white rounded-2xl shadow-xl p-8 fade-in">
+            <div class="flex items-center justify-between mb-6 pb-6 border-b border-gray-200">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">
+                        <i class="fas fa-list-ul text-indigo-600 mr-2"></i>Search Results
+                    </h2>
+                    <p class="text-gray-600 mt-1">
+                        Found <span id="totalResults" class="font-semibold text-indigo-600">0</span> matching patients
+                    </p>
+                </div>
+                <div id="searchMetadata" class="text-right">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-indigo-50 rounded-lg text-sm">
+                        <i class="fas fa-bolt text-indigo-600"></i>
+                        <span id="searchType" class="text-gray-700 font-medium">Hybrid Search</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="resultsList" class="space-y-4"></div>
+
+            <!-- Metadata -->
+            <div id="queryMetadata" class="mt-8 p-6 bg-gray-50 rounded-xl">
+                <h3 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wider">
+                    <i class="fas fa-info-circle mr-2"></i>Query Details
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                    <div id="negationsInfo" class="hidden">
+                        <span class="font-medium text-gray-700">Negations:</span>
+                        <span id="negationsList" class="text-gray-600 ml-2"></span>
+                    </div>
+                    <div id="qualifiersInfo" class="hidden">
+                        <span class="font-medium text-gray-700">Qualifiers:</span>
+                        <span id="qualifiersList" class="text-gray-600 ml-2"></span>
+                    </div>
+                    <div>
+                        <span class="font-medium text-gray-700">Session:</span>
+                        <span id="sessionId" class="text-gray-600 ml-2 font-mono text-xs">default</span>
+                    </div>
+                    <div>
+                        <span class="font-medium text-gray-700">Embeddings:</span>
+                        <span id="embeddingsUsed" class="text-gray-600 ml-2">Yes</span>
+                    </div>
+                    <div id="rerankInfo" class="hidden">
+                        <span class="font-medium text-gray-700">
+                            <i class="fas fa-layer-group text-indigo-500 mr-1"></i>Reranked:
+                        </span>
+                        <span class="text-green-600 ml-2 font-semibold">Yes</span>
+                    </div>
+                </div>
+                
+                <!-- Elasticsearch Query Viewer -->
+                <div id="esQuerySection" class="mt-6 pt-6 border-t border-gray-200">
+                    <div class="flex items-center justify-between mb-3 cursor-pointer" onclick="toggleESQuery()">
+                        <h4 class="text-sm font-semibold text-gray-700 uppercase tracking-wider">
+                            <i class="fas fa-code text-indigo-600 mr-2"></i>Elasticsearch Query
+                        </h4>
+                        <i id="esQueryIcon" class="fas fa-chevron-down text-gray-400"></i>
+                    </div>
+                    <div id="esQueryContent" class="hidden">
+                        <pre id="esQueryDisplay" class="bg-gray-900 text-green-400 p-4 rounded-lg overflow-x-auto text-xs font-mono max-h-96"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let sessionId = 'default';
+        let retryCount = 0;
+        const MAX_RETRIES = 3;
+
+        function toggleBreakdown() {
+            const content = document.getElementById('breakdownContent');
+            const icon = document.getElementById('breakdownIcon');
+            
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+            } else {
+                content.style.display = 'none';
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+            }
+        }
+
+        function toggleESQuery() {
+            const content = document.getElementById('esQueryContent');
+            const icon = document.getElementById('esQueryIcon');
+            
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+            } else {
+                content.classList.add('hidden');
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+            }
+        }
+
+        function displayQueryBreakdown(metadata) {
+            if (!metadata) return;
+
+            const breakdown = document.getElementById('queryBreakdown');
+            const hasBreakdown = (metadata.filters && metadata.filters.length > 0) ||
+                                (metadata.conditions && metadata.conditions.length > 0) ||
+                                (metadata.negations && metadata.negations.length > 0);
+
+            if (!hasBreakdown) {
+                breakdown.classList.add('hidden');
+                return;
+            }
+
+            // Show filters
+            if (metadata.filters && metadata.filters.length > 0) {
+                document.getElementById('filtersBreakdown').classList.remove('hidden');
+                const filtersList = metadata.filters.map(f => {
+                    if (f.range) {
+                        const field = Object.keys(f.range)[0];
+                        const condition = f.range[field];
+                        const op = condition.gt ? '>' : condition.gte ? '≥' : condition.lt ? '<' : '≤';
+                        const value = condition.gt || condition.gte || condition.lt || condition.lte;
+                        return `${field} ${op} ${value}`;
+                    }
+                    return JSON.stringify(f);
+                }).join(', ');
+                document.getElementById('filtersList').textContent = filtersList;
+            } else {
+                document.getElementById('filtersBreakdown').classList.add('hidden');
+            }
+
+            // Show conditions
+            if (metadata.conditions && metadata.conditions.length > 0) {
+                document.getElementById('conditionsBreakdown').classList.remove('hidden');
+                document.getElementById('conditionsList').textContent = metadata.conditions.join(', ');
+            } else {
+                document.getElementById('conditionsBreakdown').classList.add('hidden');
+            }
+
+            // Show negations
+            if (metadata.negations && metadata.negations.length > 0) {
+                document.getElementById('negationsBreakdown').classList.remove('hidden');
+                document.getElementById('negationsListBreakdown').textContent = metadata.negations.join(', ');
+            } else {
+                document.getElementById('negationsBreakdown').classList.add('hidden');
+            }
+
+            breakdown.classList.remove('hidden');
+            // Start collapsed
+            document.getElementById('breakdownContent').style.display = 'none';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            checkHealth();
+            setInterval(checkHealth, 10000);
+            
+            document.getElementById('searchButton').addEventListener('click', performSearch);
+            document.getElementById('searchInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') performSearch();
+            });
+            document.getElementById('clearSessionButton').addEventListener('click', clearSession);
+            
+            // Handle example query clicks
+            document.querySelectorAll('.example-query').forEach(button => {
+                button.addEventListener('click', () => {
+                    const query = button.getAttribute('data-query');
+                    document.getElementById('searchInput').value = query;
+                    performSearch();
+                });
+            });
+        });
+
+        async function checkHealth() {
+            try {
+                const response = await fetch('/health');
+                const data = await response.json();
+                
+                const statusEl = document.getElementById('healthStatus');
+                const dotClass = data.status === 'ok' ? 'bg-green-500' : 'bg-red-500';
+                const statusText = data.status === 'ok' ? 'Ready' : 'Error';
+                
+                statusEl.innerHTML = `
+                    <span class="status-dot w-2.5 h-2.5 rounded-full ${dotClass}"></span>
+                    <span class="text-sm font-medium text-gray-700">${statusText}</span>
+                `;
+            } catch (error) {
+                const statusEl = document.getElementById('healthStatus');
+                statusEl.innerHTML = `
+                    <span class="status-dot w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                    <span class="text-sm font-medium text-gray-700">Offline</span>
+                `;
+            }
+        }
+
+        async function performSearch() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) {
+                showError('Please enter a search query', 'Try searching for conditions like "diabetes", "high blood pressure", or use negations like "diabetes but no obesity"');
+                return;
+            }
+
+            const button = document.getElementById('searchButton');
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Searching...';
+
+            hideAll();
+            document.getElementById('loadingState').classList.remove('hidden');
+
+            const useContext = document.getElementById('contextToggle').checked;
+            const useReranking = document.getElementById('rerankToggle').checked;
+            const maxResults = parseInt(document.getElementById('maxResults').value);
+
+            // Choose endpoint based on reranking toggle
+            const endpoint = useReranking ? '/api/smart-search-rerank' : '/api/smart-search';
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        query: query,
+                        session_id: sessionId,
+                        use_context: useContext,
+                        max_results: maxResults
+                    })
+                });
+
+                if (!response.ok) {
+                    if (response.status === 504 && retryCount < MAX_RETRIES) {
+                        retryCount++;
+                        showError('Request timeout, retrying...', `Attempt ${retryCount} of ${MAX_RETRIES}`);
+                        setTimeout(performSearch, 2000);
+                        return;
+                    }
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                retryCount = 0;
+                displayResults(data);
+            } catch (error) {
+                console.error('Search error:', error);
+                let suggestions = '';
+                if (error.message.includes('504') || error.message.includes('timeout')) {
+                    suggestions = 'The server is taking longer than expected. Please try again or simplify your query.';
+                } else if (error.message.includes('500')) {
+                    suggestions = 'Server error occurred. Please check if Elasticsearch is running and try again.';
+                } else if (error.message.includes('Failed to fetch')) {
+                    suggestions = 'Cannot connect to server. Please ensure the API server is running on http://localhost:8001';
+                } else {
+                    suggestions = 'An unexpected error occurred. Please try again or contact support.';
+                }
+                showError(error.message, suggestions);
+            } finally {
+                button.disabled = false;
+                button.innerHTML = '<i class="fas fa-search mr-2"></i>Search';
+                document.getElementById('loadingState').classList.add('hidden');
+            }
+        }
+
+        function displayResults(data) {
+            hideAll();
+            
+            const resultsContainer = document.getElementById('resultsContainer');
+            const resultsList = document.getElementById('resultsList');
+            
+            document.getElementById('totalResults').textContent = data.total || 0;
+            document.getElementById('searchType').textContent = data.search_type || data.metadata?.action || 'Unknown';
+            document.getElementById('sessionId').textContent = data.metadata?.session_id || 'default';
+            document.getElementById('embeddingsUsed').textContent = data.metadata?.used_embeddings ? 'Yes' : 'No';
+
+            // Display query breakdown
+            displayQueryBreakdown(data.metadata);
+
+            // Handle reranking indicator
+            if (data.metadata?.reranked) {
+                document.getElementById('rerankInfo').classList.remove('hidden');
+            } else {
+                document.getElementById('rerankInfo').classList.add('hidden');
+            }
+
+            // Handle negations
+            if (data.metadata?.negations && data.metadata.negations.length > 0) {
+                document.getElementById('negationsInfo').classList.remove('hidden');
+                document.getElementById('negationsList').textContent = data.metadata.negations.join(', ');
+            } else {
+                document.getElementById('negationsInfo').classList.add('hidden');
+            }
+
+            // Display Elasticsearch query
+            if (data.elasticsearch_query) {
+                document.getElementById('esQueryDisplay').textContent = JSON.stringify(data.elasticsearch_query, null, 2);
+            }
+
+            // Handle qualifiers
+            if (data.metadata?.qualifiers && data.metadata.qualifiers.length > 0) {
+                document.getElementById('qualifiersInfo').classList.remove('hidden');
+                document.getElementById('qualifiersList').textContent = data.metadata.qualifiers.join(', ');
+            } else {
+                document.getElementById('qualifiersInfo').classList.add('hidden');
+            }
+
+            resultsList.innerHTML = '';
+            
+            if (data.results && data.results.length > 0) {
+                data.results.forEach((result, index) => {
+                    const card = createResultCard(result, index);
+                    resultsList.appendChild(card);
+                });
+            } else {
+                resultsList.innerHTML = `
+                    <div class="text-center py-12">
+                        <i class="fas fa-search text-gray-300 text-6xl mb-4"></i>
+                        <p class="text-gray-500 text-lg">No results found</p>
+                        <p class="text-gray-400 text-sm mt-2">Try adjusting your search query</p>
+                    </div>
+                `;
+            }
+
+            resultsContainer.classList.remove('hidden');
+        }
+
+        function createResultCard(result, index) {
+            const card = document.createElement('div');
+            card.className = 'result-card bg-gradient-to-r from-gray-50 to-white border-l-4 border-indigo-500 rounded-xl p-6 hover:shadow-lg slide-in';
+            card.style.animationDelay = `${index * 0.05}s`;
+
+            const score = result.score ? result.score.toFixed(2) : 'N/A';
+            const summary = result.summary || result.fullSummary || 'No summary available';
+            const patientId = result.patientId || 'Unknown';
+            const trialId = result.trialId || 'N/A';
+            const status = result.enrollmentStatus || 'Unknown';
+
+            card.innerHTML = `
+                <div class="flex items-start justify-between mb-3">
+                    <div class="flex items-center gap-3">
+                        <span class="inline-flex items-center px-3 py-1 bg-indigo-100 text-indigo-700 rounded-lg text-sm font-semibold">
+                            <i class="fas fa-star text-indigo-500 mr-1"></i>
+                            ${score}
+                        </span>
+                        <span class="text-xs text-gray-500 font-mono">#${index + 1}</span>
+                    </div>
+                    <span class="px-3 py-1 bg-${getStatusColor(status)}-100 text-${getStatusColor(status)}-700 rounded-lg text-xs font-medium uppercase tracking-wider">
+                        ${status}
+                    </span>
+                </div>
+                
+                <p class="text-gray-700 leading-relaxed mb-4">${summary}</p>
+                
+                <div class="flex flex-wrap gap-4 text-sm text-gray-600">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-user text-gray-400"></i>
+                        <span class="font-mono text-xs">${patientId}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-flask text-gray-400"></i>
+                        <span>${trialId}</span>
+                    </div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'randomized': 'green',
+                'inscreening': 'blue',
+                'contacted': 'yellow',
+                'prescreened': 'purple',
+                'telescreened': 'indigo'
+            };
+            return colors[status?.toLowerCase()] || 'gray';
+        }
+
+        function showError(message, suggestions) {
+            hideAll();
+            const errorDiv = document.getElementById('errorMessage');
+            document.getElementById('errorText').textContent = message;
+            document.getElementById('errorSuggestions').innerHTML = suggestions ? 
+                `<p class="mt-2"><strong>Suggestion:</strong> ${suggestions}</p>` : '';
+            errorDiv.classList.remove('hidden');
+        }
+
+        function hideAll() {
+            document.getElementById('resultsContainer').classList.add('hidden');
+            document.getElementById('errorMessage').classList.add('hidden');
+            document.getElementById('loadingState').classList.add('hidden');
+        }
+
+        function clearSession() {
+            sessionId = 'session_' + Date.now();
+            document.getElementById('sessionId').textContent = sessionId;
+            showNotification('Session cleared', 'success');
+        }
+
+        function showNotification(message, type) {
+            const color = type === 'success' ? 'green' : 'red';
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 px-6 py-3 bg-${color}-500 text-white rounded-lg shadow-lg fade-in z-50`;
+            notification.innerHTML = `<i class="fas fa-check-circle mr-2"></i>${message}`;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+    </script>
+</body>
+</html>

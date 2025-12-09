@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log
+*.log.*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Elasticsearch data (if using Docker volumes)
+elasticsearch-data/
+
+# Temporary files
+*.tmp
+*.bak
+
+# Documentation files
+*.md
+
+# Shell scripts
+*.sh
+

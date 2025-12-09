@@ -1,0 +1,10 @@
+mcp
+azure-cosmos
+openai
+pydantic
+python-dotenv
+httpx
+uvicorn
+fastapi
+elasticsearch>=8.0.0,<9.0.0
+sentence-transformers
